@@ -1,148 +1,134 @@
-import { normalCDF } from './normal';
+import {
+  calculateD1,
+  calculateD2,
+  calculateOptionPrices,
+  type BlackScholesInput,
+} from '../src/black-scholes';
 
-export interface BlackScholesInput {
-  spot: number;
-  strike: number;
-  timeToExpiry: number;
-  riskFreeRate: number;
-  volatility: number;
-}
+const validInput: BlackScholesInput = {
+  spot: 100,
+  strike: 100,
+  timeToExpiry: 1,
+  riskFreeRate: 0.05,
+  volatility: 0.2,
+};
 
-export interface OptionPrices {
-  call: number;
-  put: number;
-}
+describe('Black-Scholes calculations', () => {
+  describe('calculateD1', () => {
+    it('calculates d1 correctly for standard inputs', () => {
+      expect(calculateD1(validInput)).toBeCloseTo(0.35, 2);
+    });
 
-/**
- * Validates the inputs required by the Black-Scholes model.
- */
-function validateInput(input: BlackScholesInput): void {
-  const {
-    spot,
-    strike,
-    timeToExpiry,
-    riskFreeRate,
-    volatility,
-  } = input;
+    it('rejects zero time to expiry', () => {
+      expect(() =>
+        calculateD1({ ...validInput, timeToExpiry: 0 }),
+      ).toThrow('d1 is undefined');
+    });
 
-  if (!Number.isFinite(spot) || spot <= 0) {
-    throw new Error('Spot price must be a positive finite number.');
-  }
+    it('rejects zero volatility', () => {
+      expect(() =>
+        calculateD1({ ...validInput, volatility: 0 }),
+      ).toThrow('d1 is undefined');
+    });
+  });
 
-  if (!Number.isFinite(strike) || strike <= 0) {
-    throw new Error('Strike price must be a positive finite number.');
-  }
+  describe('calculateD2', () => {
+    it('calculates d2 correctly', () => {
+      const d1 = calculateD1(validInput);
 
-  if (!Number.isFinite(timeToExpiry) || timeToExpiry < 0) {
-    throw new Error('Time to expiry must be a non-negative finite number.');
-  }
+      expect(calculateD2(validInput, d1)).toBeCloseTo(0.15, 2);
+    });
 
-  if (!Number.isFinite(riskFreeRate)) {
-    throw new Error('Risk-free rate must be a finite number.');
-  }
+    it('rejects a non-finite d1 value', () => {
+      expect(() => calculateD2(validInput, Infinity)).toThrow(
+        'd1 must be a finite number.',
+      );
+    });
+  });
 
-  if (!Number.isFinite(volatility) || volatility < 0) {
-    throw new Error('Volatility must be a non-negative finite number.');
-  }
-}
+  describe('calculateOptionPrices', () => {
+    it('calculates a European call price correctly', () => {
+      const prices = calculateOptionPrices(validInput);
 
-/**
- * Calculates d1 in the Black-Scholes formula.
- */
-export function calculateD1(input: BlackScholesInput): number {
-  validateInput(input);
+      expect(prices.call).toBeCloseTo(10.4506, 3);
+    });
 
-  const {
-    spot,
-    strike,
-    timeToExpiry,
-    riskFreeRate,
-    volatility,
-  } = input;
+    it('calculates a European put price correctly', () => {
+      const prices = calculateOptionPrices(validInput);
 
-  if (timeToExpiry === 0 || volatility === 0) {
-    throw new Error(
-      'd1 is undefined when time to expiry or volatility is zero.',
-    );
-  }
+      expect(prices.put).toBeCloseTo(5.5735, 3);
+    });
 
-  return (
-    (Math.log(spot / strike) +
-      (riskFreeRate + (volatility * volatility) / 2) * timeToExpiry) /
-    (volatility * Math.sqrt(timeToExpiry))
-  );
-}
+    it('satisfies put-call parity', () => {
+      const prices = calculateOptionPrices(validInput);
 
-/**
- * Calculates d2 using d1.
- */
-export function calculateD2(
-  input: BlackScholesInput,
-  d1: number,
-): number {
-  validateInput(input);
+      const discountedStrike =
+        validInput.strike *
+        Math.exp(-validInput.riskFreeRate * validInput.timeToExpiry);
 
-  if (!Number.isFinite(d1)) {
-    throw new Error('d1 must be a finite number.');
-  }
+      expect(prices.call - prices.put).toBeCloseTo(
+        validInput.spot - discountedStrike,
+        5,
+      );
+    });
 
-  if (input.timeToExpiry === 0 || input.volatility === 0) {
-    throw new Error(
-      'd2 is undefined when time to expiry or volatility is zero.',
-    );
-  }
+    it('returns intrinsic value at expiry', () => {
+      const call = calculateOptionPrices({
+        ...validInput,
+        spot: 110,
+        timeToExpiry: 0,
+      });
 
-  return d1 - input.volatility * Math.sqrt(input.timeToExpiry);
-}
+      const put = calculateOptionPrices({
+        ...validInput,
+        spot: 90,
+        timeToExpiry: 0,
+      });
 
-/**
- * Calculates European call and put prices using Black-Scholes.
- */
-export function calculateOptionPrices(
-  input: BlackScholesInput,
-): OptionPrices {
-  validateInput(input);
+      expect(call.call).toBe(10);
+      expect(call.put).toBe(0);
+      expect(put.call).toBe(0);
+      expect(put.put).toBe(10);
+    });
 
-  const {
-    spot,
-    strike,
-    timeToExpiry,
-    riskFreeRate,
-    volatility,
-  } = input;
+    it('handles zero volatility', () => {
+      const prices = calculateOptionPrices({
+        ...validInput,
+        volatility: 0,
+      });
 
-  // At expiry, options are worth their intrinsic value.
-  if (timeToExpiry === 0) {
-    return {
-      call: Math.max(spot - strike, 0),
-      put: Math.max(strike - spot, 0),
-    };
-  }
+      expect(prices.call).toBeGreaterThanOrEqual(0);
+      expect(prices.put).toBeGreaterThanOrEqual(0);
+    });
 
-  const discountedStrike =
-    strike * Math.exp(-riskFreeRate * timeToExpiry);
+    it('rejects invalid spot prices', () => {
+      expect(() =>
+        calculateOptionPrices({ ...validInput, spot: -100 }),
+      ).toThrow('Spot price must be a positive finite number.');
+    });
 
-  // With zero volatility, the future price is deterministic.
-  if (volatility === 0) {
-    return {
-      call: Math.max(spot - discountedStrike, 0),
-      put: Math.max(discountedStrike - spot, 0),
-    };
-  }
+    it('rejects invalid strike prices', () => {
+      expect(() =>
+        calculateOptionPrices({ ...validInput, strike: 0 }),
+      ).toThrow('Strike price must be a positive finite number.');
+    });
 
-  const d1 = calculateD1(input);
-  const d2 = calculateD2(input, d1);
+    it('rejects negative time to expiry', () => {
+      expect(() =>
+        calculateOptionPrices({ ...validInput, timeToExpiry: -1 }),
+      ).toThrow('Time to expiry must be a non-negative finite number.');
+    });
 
-  const call =
-    spot * normalCDF(d1) -
-    discountedStrike * normalCDF(d2);
+    it('rejects negative volatility', () => {
+      expect(() =>
+        calculateOptionPrices({ ...validInput, volatility: -0.2 }),
+      ).toThrow('Volatility must be a non-negative finite number.');
+    });
 
-  const put =
-    discountedStrike * normalCDF(-d2) -
-    spot * normalCDF(-d1);
-
-  return {
-    call: Math.max(0, call),
-    put: Math.max(0, put),
-  };
-}
+    it('rejects non-finite risk-free rates', () => {
+      expect(() =>
+        calculateOptionPrices({ ...validInput, riskFreeRate: Infinity }),
+      ).toThrow('Risk-free rate must be a finite number.');
+    });
+  });
+});
