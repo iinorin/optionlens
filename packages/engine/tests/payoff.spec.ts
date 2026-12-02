@@ -13,7 +13,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1 },
+        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1, premium: 10},
       ],
     };
 
@@ -26,7 +26,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'BUY', optionType: 'PE', strike: 100, lots: 1 },
+        { side: 'BUY', optionType: 'PE', strike: 100, lots: 1, premium: 10},
       ],
     };
 
@@ -39,7 +39,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'SELL', optionType: 'CE', strike: 100, lots: 1 },
+        { side: 'SELL', optionType: 'CE', strike: 100, lots: 1, premium: 10},
       ],
     };
 
@@ -52,8 +52,8 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1 },
-        { side: 'SELL', optionType: 'CE', strike: 120, lots: 1 },
+        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1, premium: 10},
+        { side: 'SELL', optionType: 'CE', strike: 120, lots: 1, premium: 10 },
       ],
     };
 
@@ -67,7 +67,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'BUY', optionType: 'CE', strike: 100, lots: 2 },
+        { side: 'BUY', optionType: 'CE', strike: 100, lots: 2, premium: 10},
       ],
     };
 
@@ -79,7 +79,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize,
       legs: [
-        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1 },
+        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1, premium: 10 },
       ],
     };
 
@@ -95,7 +95,7 @@ describe('Expiry payoff calculations', () => {
       spot: 100,
       lotSize: 0,
       legs: [
-        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1 },
+        { side: 'BUY', optionType: 'CE', strike: 100, lots: 1, premium: 10},
       ],
     };
 

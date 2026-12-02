@@ -24,3 +24,9 @@ export {
   calculateExpiryPayoff,
   generatePayoffCurve,
 } from './payoff';
+
+export {
+  calculateNetPremium,
+  calculateStrategyPL,
+  generatePLCurve,
+} from './pnl';
