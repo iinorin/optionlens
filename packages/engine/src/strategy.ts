@@ -7,6 +7,7 @@ export interface StrategyLeg {
   optionType: StrategyOptionType;
   strike: number;
   lots: number;
+  premium: number;
 }
 
 export interface StrategyInput {
@@ -18,4 +19,16 @@ export interface StrategyInput {
 export interface StrategyPayoffPoint {
   underlyingPrice: number;
   payoff: number;
+}
+
+export interface StrategyPLPoint {
+  underlyingPrice: number;
+  profitLoss: number;
+}
+
+export interface StrategyRiskSummary {
+  netPremium: number;
+  maxProfit: number | 'Unlimited';
+  maxLoss: number | 'Unlimited';
+  breakevenPoints: number[];
 }
