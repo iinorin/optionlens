@@ -19,3 +19,8 @@ export {
   calculateGreeks,
   type OptionGreeks,
 } from './greeks';
+
+export {
+  calculateExpiryPayoff,
+  generatePayoffCurve,
+} from './payoff';
