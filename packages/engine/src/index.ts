@@ -30,3 +30,7 @@ export {
   calculateStrategyPL,
   generatePLCurve,
 } from './pnl';
+
+export {
+  calculateStrategyRisk,
+} from './risk';
