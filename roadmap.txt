@@ -1,0 +1,121 @@
+@'
+OPTIONLENS — PROJECT ROADMAP
+========================================
+
+PROJECT OVERVIEW
+----------------------------------------
+OptionLens is a full-stack options strategy analyzer.
+It allows users to upload option-chain data, construct
+multi-leg options strategies, and analyze their risk,
+payoff, implied volatility, and Greeks.
+
+TECH STACK
+----------------------------------------
+Frontend: Next.js, React, TypeScript, Tailwind CSS
+Backend: NestJS, Node.js, TypeScript
+Database: PostgreSQL, Prisma ORM
+Options Engine: Pure TypeScript, Black-Scholes
+Authentication: JWT, Passport, bcrypt
+Testing: Jest, Vitest
+
+
+PHASE 1 — PROJECT FOUNDATION                 [COMPLETED]
+----------------------------------------
+Created a monorepo structure separating the frontend,
+backend API, and independent options calculation engine.
+Configured npm workspaces, TypeScript, dependencies,
+and Git version control.
+
+
+PHASE 2 — DATABASE AND AUTHENTICATION       [COMPLETED]
+----------------------------------------
+Set up PostgreSQL and Prisma with User, Strategy,
+and StrategyLeg models. Implemented registration,
+password hashing, login, JWT authentication, and
+protected API routes.
+
+
+PHASE 3 — OPTION-CHAIN CSV PROCESSING        [COMPLETED]
+----------------------------------------
+Implemented CSV upload and validation using csv-parse.
+Added checks for missing columns, invalid values,
+negative prices, bid/ask inconsistencies, and duplicate
+option contracts. Tested valid and invalid uploads.
+
+
+PHASE 4 — OPTIONS PRICING ENGINE             [COMPLETED]
+----------------------------------------
+Built an independent TypeScript engine implementing
+normal distribution functions, Black-Scholes pricing,
+implied volatility using bisection, and option Greeks.
+Added expiry payoff, strategy P&L, and risk calculations.
+All 50 engine tests currently pass.
+
+
+PHASE 5 — STRATEGY MANAGEMENT                [COMPLETED]
+----------------------------------------
+Implemented authenticated APIs to create, save, list,
+and retrieve strategies. Strategies and their individual
+option legs are persisted in PostgreSQL.
+
+
+PHASE 6 — STRATEGY ANALYSIS API               [COMPLETED]
+----------------------------------------
+Connected the options engine to the NestJS API.
+Implemented implied volatility, position-level Greeks,
+net Greeks, maximum profit/loss, breakeven calculations,
+expiry payoff curves, and theoretical P&L curves.
+
+
+PHASE 7 — FRONTEND DEVELOPMENT                [IN PROGRESS]
+----------------------------------------
+Build the Next.js application interface, including
+registration, login, dashboard, CSV upload, and
+multi-leg strategy builder.
+Display strategy analysis through charts, Greeks,
+risk metrics, and payoff visualizations.
+
+
+PHASE 8 — AI STRATEGY EXPLANATIONS             [PENDING]
+----------------------------------------
+Implement an AI provider interface with mock and real
+provider support. Generate explanations using supplied
+strategy calculations without inventing market data or
+providing personalized investment advice.
+
+
+PHASE 9 — REVIEW AND WRITTEN SUBMISSIONS      [PENDING]
+----------------------------------------
+Complete the supplied code review and document at least
+eight bugs with explanations and corrections.
+Prepare the written system-design and technical answers.
+
+
+PHASE 10 — TESTING AND DEPLOYMENT             [PENDING]
+----------------------------------------
+Run final frontend, backend, and engine tests.
+Prepare environment configuration, Docker setup,
+README, sample CSV files, and deployment.
+
+
+PHASE 11 — FINAL DEMONSTRATION                [PENDING]
+----------------------------------------
+Prepare demo credentials and a sample strategy.
+Record a 5–7 minute walkthrough explaining the
+architecture, important calculations, and application.
+
+
+IMPORTANT PROJECT NOTES
+----------------------------------------
+- The options engine is independent of NestJS and HTTP.
+- Strategy records are associated with authenticated users.
+- The engine uses a 6.5% default risk-free rate.
+- Expiry is calculated using 15:30 IST.
+- Theta is expressed per calendar day.
+- Vega is expressed per one implied-volatility point.
+- The current theoretical P&L curve assumes constant IV.
+- AI explanations must use supplied calculation results.
+
+========================================
+Last updated: 03 December 2026
+'@ | Set-Content -Encoding utf8 roadmap.txt
