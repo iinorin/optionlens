@@ -11,6 +11,10 @@ out/
 coverage/
 **/coverage/
 
+# Generated Prisma Client
+apps/api/src/generated/prisma/
+apps/api/generated/prisma/
+
 # Environment files and secrets
 .env
 .env.*

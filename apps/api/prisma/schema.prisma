@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PositionSide {
+  BUY
+  SELL
+}
+
+enum OptionType {
+  CE
+  PE
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  strategies   Strategy[]
+}
+
+model Strategy {
+  id           String         @id @default(cuid())
+  name         String
+  symbol       String
+  spot         Float
+  lotSize      Int
+  expiry       DateTime
+  snapshotTime DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  legs         StrategyLeg[]
+
+  @@index([userId])
+}
+
+model StrategyLeg {
+  id         String       @id @default(cuid())
+  side       PositionSide
+  optionType OptionType
+  strike     Float
+  lots       Int
+  premium    Float
+
+  strategyId String
+  strategy   Strategy     @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+}
