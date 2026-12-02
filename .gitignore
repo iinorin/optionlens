@@ -26,3 +26,6 @@ Thumbs.db
 
 # Editor settings
 .vscode/
+
+# TypeScript build cache
+*.tsbuildinfo
