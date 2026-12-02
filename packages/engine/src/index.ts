@@ -34,3 +34,17 @@ export {
 export {
   calculateStrategyRisk,
 } from './risk';
+export {
+  type StrategyInput,
+  type StrategyLeg,
+  type StrategyRiskSummary,
+  type StrategyPayoffPoint,
+  type StrategyPLPoint,
+  type PositionSide,
+  type StrategyOptionType,
+} from './strategy';
+
+export {
+  type BlackScholesInput,
+  type OptionPrices,
+} from './black-scholes';

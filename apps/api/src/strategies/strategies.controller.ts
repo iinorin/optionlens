@@ -46,4 +46,15 @@ export class StrategiesController {
   ) {
     return this.strategiesService.findOne(request.user.userId, id);
   }
+
+  @Get(':id/analyze')
+  analyze(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    return this.strategiesService.analyze(
+      request.user.userId,
+      id,
+    );
+  }
 }
