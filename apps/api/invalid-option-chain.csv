@@ -1,0 +1,3 @@
+﻿symbol,expiry,strike,type,ltp,bid,ask,oi
+NIFTY,2026-12-31,26000,CE,250,248,252,15000
+NIFTY,2026-12-31,26100,PE,-20,218,200,11000

@@ -1,9 +1,10 @@
+import { MarketDataModule } from './market-data/market-data.module.js';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
 @Module({
-  imports: [],
+  imports: [MarketDataModule],
   controllers: [AppController],
   providers: [AppService],
 })
