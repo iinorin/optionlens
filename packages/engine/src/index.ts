@@ -14,3 +14,8 @@ export {
   type ImpliedVolatilityInput,
   type OptionType,
 } from './implied-volatility';
+
+export {
+  calculateGreeks,
+  type OptionGreeks,
+} from './greeks';
