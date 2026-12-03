@@ -100,6 +100,9 @@ function StrategyAnalysisContent() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [aiExplanation, setAiExplanation] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
 
   useEffect(() => {
     async function loadAnalysis() {
@@ -146,6 +149,44 @@ function StrategyAnalysisContent() {
       loadAnalysis();
     }
   }, [params.id, router]);
+
+  async function generateExplanation() {
+    const token = localStorage.getItem("optionlens_token");
+
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    setAiLoading(true);
+    setAiError("");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/strategies/${params.id}/explain`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to generate explanation.");
+      }
+
+      setAiExplanation(data.explanation);
+    } catch (err) {
+      setAiError(
+        err instanceof Error ? err.message : "Something went wrong.",
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -199,6 +240,50 @@ function StrategyAnalysisContent() {
             </p>
           </div>
         </div>
+
+        {/* AI Explanation */}
+        <section className="mb-8 rounded-xl border border-emerald-800/50 bg-slate-900 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-white">
+                AI Strategy Explanation
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Understand your strategy's risk, reward, and Greeks in plain language.
+              </p>
+            </div>
+
+            <button
+              onClick={generateExplanation}
+              disabled={aiLoading}
+              className="rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {aiLoading
+                ? "Generating..."
+                : aiExplanation
+                  ? "Regenerate Explanation"
+                  : "Generate AI Explanation"}
+            </button>
+          </div>
+
+          {aiError && (
+            <p className="mt-4 rounded-lg border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-300">
+              {aiError}
+            </p>
+          )}
+
+          {aiExplanation && (
+            <div className="mt-5 whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-5 text-sm leading-7 text-slate-300">
+              {aiExplanation}
+            </div>
+          )}
+
+          {!aiExplanation && !aiError && (
+            <p className="mt-4 text-sm text-slate-500">
+              Generate an explanation to get an AI-powered overview of this strategy.
+            </p>
+          )}
+        </section>
 
         {/* Risk Summary */}
         <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

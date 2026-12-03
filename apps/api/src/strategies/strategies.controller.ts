@@ -1,4 +1,4 @@
-﻿import {
+import {
   Body,
   Controller,
   Get,
@@ -8,6 +8,7 @@
   UseGuards,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { AiService } from '../ai/ai.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateStrategyDto } from './dto/create-strategy.dto.js';
 import { StrategiesService } from './strategies.service.js';
@@ -24,6 +25,7 @@ interface AuthenticatedRequest extends Request {
 export class StrategiesController {
   constructor(
     private readonly strategiesService: StrategiesService,
+    private readonly aiService: AiService,
   ) {}
 
   @Post()
@@ -52,9 +54,24 @@ export class StrategiesController {
     @Req() request: AuthenticatedRequest,
     @Param('id') id: string,
   ) {
-    return this.strategiesService.analyze(
+    return this.strategiesService.analyze(request.user.userId, id);
+  }
+
+  @Post(':id/explain')
+  async explain(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    const analysis = await this.strategiesService.analyze(
       request.user.userId,
       id,
     );
+
+    const explanation = await this.aiService.explain(analysis);
+
+    return {
+      provider: process.env.AI_PROVIDER ?? 'mock',
+      explanation,
+    };
   }
 }
