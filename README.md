@@ -22,6 +22,7 @@ It provides Black–Scholes pricing, implied volatility, option Greeks, expiry p
 - Detect invalid prices, negative values and duplicate contracts.
 - Display row-specific validation errors.
 - Preview uploaded contracts.
+- Store uploaded option contracts in MongoDB.
 
 ### Strategy Builder
 - Build strategies with up to four option legs.
@@ -50,7 +51,13 @@ It provides Black–Scholes pricing, implied volatility, option Greeks, expiry p
 - AI provider abstraction with mock and real provider implementations.
 - Educational explanations of strategy risk, reward and Greeks.
 - Configurable AI provider through environment variables.
-- Explanations use the supplied analysis results rather than inventing market data.
+- Explanations use supplied analysis results rather than inventing market data.
+
+### Analysis History
+- Store strategy data and relationships in PostgreSQL.
+- Store uploaded option contracts in MongoDB.
+- Save strategy analysis snapshots in MongoDB.
+- Retrieve previous analysis snapshots for a strategy.
 
 ### Visualization
 - Interactive expiry payoff chart.
@@ -69,12 +76,15 @@ It provides Black–Scholes pricing, implied volatility, option Greeks, expiry p
 | Styling | Tailwind CSS |
 | Charts | Recharts |
 | Backend | NestJS, Node.js |
-| Database | PostgreSQL |
+| Relational Database | PostgreSQL |
+| Document Database | MongoDB |
 | ORM | Prisma |
+| ODM | Mongoose |
 | Authentication | JWT, bcrypt |
 | Options Engine | Pure TypeScript |
 | AI Integration | Provider abstraction, OpenAI-compatible API |
 | Testing | Jest |
+| Containerization | Docker, Docker Compose |
 
 ---
 
@@ -104,7 +114,7 @@ optionlens/
 ├── REVIEW.md
 ├── ANSWERS.md
 ├── AI_USAGE.md
-├── roadmap.txt
+├── .env.example
 └── README.md
 ```
 
@@ -113,8 +123,11 @@ optionlens/
 - The options calculation engine is independent of HTTP and database logic.
 - The NestJS API handles authentication, persistence and strategy analysis.
 - The Next.js application communicates with the backend through REST APIs.
-- The AI integration uses a provider interface, allowing mock and real implementations to be switched without changing the strategy analysis logic.
+- PostgreSQL stores users, strategies and strategy legs.
+- MongoDB stores uploaded option contracts and analysis snapshots.
 - Prisma manages PostgreSQL models and relationships.
+- Mongoose manages MongoDB collections.
+- The AI integration uses a provider interface, allowing mock and real implementations to be switched without changing the strategy analysis logic.
 
 ---
 
@@ -126,8 +139,10 @@ Install the following:
 
 - Node.js 22 or later
 - npm
-- PostgreSQL
+- Docker Desktop with Docker Compose
 - Git
+
+For running services without Docker, you will also need PostgreSQL and MongoDB.
 
 ### 1. Clone the repository
 
@@ -144,83 +159,92 @@ npm install
 
 ### 3. Configure environment variables
 
-Create an `.env` file inside `apps/api/`:
+The root `.env.example` contains placeholder configuration values.
+
+For running the application with Docker Compose, the database and API environment variables are configured in `docker-compose.yml`. No additional environment files are required for the default Docker setup.
+
+For running the application without Docker, create `apps/api/.env`:
 
 ```env
-DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/optionlens"
-JWT_SECRET="your-development-secret"
-PORT=3000
-WEB_ORIGIN="http://localhost:3001"
+DATABASE_URL="postgresql://optionlens:YOUR_PASSWORD@localhost:5432/optionlens?schema=public"
+JWT_SECRET="replace-with-a-long-random-secret"
+MONGODB_URI="mongodb://localhost:27017/optionlens"
 
 AI_PROVIDER="mock"
 AI_API_KEY=""
 AI_BASE_URL="https://api.openai.com/v1"
 AI_MODEL=""
+
+WEB_ORIGIN="http://localhost:3001"
 ```
 
-Create an `.env.local` file inside `apps/web/`:
+Create `apps/web/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL="http://localhost:3000"
 ```
 
-Replace the PostgreSQL credentials with your local database credentials.
+Replace the database credentials and secret with your own local values.
 
-Never commit actual credentials or API keys to Git.
+Never commit actual credentials, database connection strings or API keys to Git.
 
-### 4. Set up the database
-
-Create a PostgreSQL database named `optionlens`.
-
-From the API directory, run:
-
-```bash
-cd apps/api
-npx prisma migrate dev
-```
-
-Generate the Prisma client if required:
-
-```bash
-npx prisma generate
-```
-
-Return to the project root:
-
-```bash
-cd ../..
-```
-
-### 5. Start the backend
+### 4. Start services with Docker Compose
 
 From the project root:
+
+```bash
+docker compose up --build -d
+```
+
+Check the running containers:
+
+```bash
+docker compose ps
+```
+
+The local services are available at:
+
+| Service | Address |
+|---|---|
+| Frontend | http://localhost:3001 |
+| Backend API | http://localhost:3000 |
+| PostgreSQL | localhost:5432 |
+| MongoDB | localhost:27017 |
+
+View service logs:
+
+```bash
+docker compose logs -f
+```
+
+Stop the services:
+
+```bash
+docker compose down
+```
+
+This command preserves database volumes.
+
+### 5. Run without Docker (optional)
+
+Start PostgreSQL and MongoDB separately and configure the environment variables in `apps/api/.env`.
+
+Start the backend from the project root:
 
 ```bash
 npm run dev:api
 ```
 
-The API runs at:
-
-```text
-http://localhost:3000
-```
-
-### 6. Start the frontend
-
-Open another terminal:
+Start the frontend in another terminal:
 
 ```bash
-cd apps/web
-npx next dev -p 3001
+npm run dev:web
 ```
 
-The frontend runs at:
-
-```text
-http://localhost:3001
-```
+The frontend and backend use the addresses configured in their respective environment files.
 
 Register an account to start using OptionLens.
+
 
 ---
 
@@ -259,6 +283,8 @@ The application also requires the user to provide:
 - Underlying spot price.
 - Lot size.
 - Snapshot timestamp.
+
+Uploaded option contracts are stored in MongoDB.
 
 ---
 
@@ -403,7 +429,7 @@ These calculations exclude brokerage, taxes and other transaction charges.
 From the project root:
 
 ```bash
-npm test --workspace=@optionlens/engine
+npm run test:engine
 ```
 
 The engine test suite covers:
@@ -439,7 +465,7 @@ The following limitations should be considered when interpreting the results:
 2. The risk-free rate is configured at 6.5% by default.
 3. The theoretical P&L curve assumes constant implied volatility for each leg.
 4. Real-time exchange market data is not currently integrated. Users provide option-chain CSV data.
-5. The CSV upload workflow currently stores the uploaded market data in browser local storage rather than MongoDB.
+5. Uploaded option contracts and analysis snapshots are stored in MongoDB; PostgreSQL stores relational application data.
 6. The current AI demonstration uses a mock provider by default. A real provider is implemented but requires valid API configuration.
 7. Authentication currently stores the JWT in browser local storage. A production deployment should use appropriately secured HttpOnly cookies.
 8. Market liquidity, slippage, margin requirements and live execution costs are not fully modeled.
@@ -454,7 +480,6 @@ Additional project documents:
 - `REVIEW.md` — Review of the supplied trading P&L implementation.
 - `ANSWERS.md` — Written answers for Part C.
 - `AI_USAGE.md` — AI tools, prompts and verification process.
-- `roadmap.txt` — Project development roadmap.
 
 ---
 

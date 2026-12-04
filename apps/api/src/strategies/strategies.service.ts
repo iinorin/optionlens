@@ -3,8 +3,13 @@
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateStrategyDto } from './dto/create-strategy.dto.js';
+import { AnalysisSnapshot } from './schemas/analysis-snapshot.schema.js';
 
 import {
   calculateImpliedVolatility,
@@ -22,7 +27,12 @@ const EXPIRY_MINUTE_IST = 30;
 
 @Injectable()
 export class StrategiesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+
+    @InjectModel(AnalysisSnapshot.name)
+    private readonly analysisSnapshotModel: Model<AnalysisSnapshot>,
+  ) {}
 
   async create(userId: string, dto: CreateStrategyDto) {
     return this.prisma.strategy.create({
@@ -216,7 +226,11 @@ export class StrategiesService {
         let profitLoss = 0;
         let available = true;
 
-        for (let legIndex = 0; legIndex < strategy.legs.length; legIndex++) {
+        for (
+          let legIndex = 0;
+          legIndex < strategy.legs.length;
+          legIndex++
+        ) {
           const leg = strategy.legs[legIndex];
           const volatility = analyzedLegs[legIndex].impliedVolatility;
 
@@ -251,7 +265,8 @@ export class StrategiesService {
       },
     );
 
-    return {
+    // Complete analysis response.
+    const analysis = {
       strategyId: strategy.id,
       symbol: strategy.symbol,
       spot: strategy.spot,
@@ -274,5 +289,34 @@ export class StrategiesService {
         'A missing implied volatility makes the corresponding theoretical P&L curve unavailable.',
       ],
     };
+
+    // Persist analysis snapshot in MongoDB.
+    await this.analysisSnapshotModel.create({
+      strategyId: strategy.id,
+      userId,
+      symbol: strategy.symbol,
+      spot: strategy.spot,
+      expiry: strategy.expiry,
+      snapshotTime: strategy.snapshotTime,
+      analysis,
+    });
+
+    return analysis;
+  }
+
+  // Retrieve historical analysis snapshots for a strategy.
+  async findSnapshots(userId: string, strategyId: string) {
+    // Verify that the strategy belongs to this user.
+    await this.findOne(userId, strategyId);
+
+    // Retrieve snapshots belonging to this user and strategy.
+    return this.analysisSnapshotModel
+      .find({
+        strategyId,
+        userId,
+      })
+      .sort({ createdAt: -1 })
+      .lean()
+      .exec();
   }
 }

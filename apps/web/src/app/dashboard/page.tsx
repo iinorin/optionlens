@@ -122,7 +122,10 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-[#080d18]">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-slate-800 bg-[#0b1220] lg:flex">
-        <Link href="/" className="flex h-20 items-center gap-3 px-7">
+        <Link
+          href="/"
+          className="flex h-20 items-center gap-3 px-7"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400 text-slate-950">
             <Activity size={23} strokeWidth={2.5} />
           </div>
@@ -145,6 +148,7 @@ export default function DashboardPage() {
           <p className="mb-3 px-3 text-[10px] font-semibold tracking-[.2em] text-slate-600">
             TOOLS
           </p>
+
           <Link
             href="/builder"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 transition hover:bg-slate-800/60 hover:text-white"
@@ -152,6 +156,7 @@ export default function DashboardPage() {
             <Layers3 size={18} />
             Strategy Builder
           </Link>
+
           <Link
             href="/upload"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 transition hover:bg-slate-800/60 hover:text-white"
@@ -166,13 +171,17 @@ export default function DashboardPage() {
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-semibold text-white">
               {displayName.charAt(0).toUpperCase()}
             </div>
+
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-white">
                 {displayName}
               </p>
-              <p className="text-xs text-slate-500">OptionLens account</p>
+              <p className="text-xs text-slate-500">
+                OptionLens account
+              </p>
             </div>
           </div>
+
           <button
             onClick={logout}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition hover:bg-rose-400/10 hover:text-rose-300"
@@ -186,7 +195,9 @@ export default function DashboardPage() {
       <div className="lg:pl-64">
         <header className="flex h-20 items-center justify-between border-b border-slate-800 px-6 sm:px-9">
           <div>
-            <p className="text-xs text-slate-500">Workspace / Overview</p>
+            <p className="text-xs text-slate-500">
+              Workspace / Overview
+            </p>
             <h1 className="mt-1 text-lg font-semibold text-white">
               Dashboard
             </h1>
@@ -200,9 +211,11 @@ export default function DashboardPage() {
             >
               <RefreshCw size={17} />
             </button>
+
             <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-slate-400 sm:flex">
               <Bell size={17} />
             </div>
+
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-400/15 text-sm font-semibold text-emerald-300">
               {displayName.charAt(0).toUpperCase()}
             </div>
@@ -215,9 +228,11 @@ export default function DashboardPage() {
               <p className="text-sm text-emerald-400">
                 YOUR ANALYTICS WORKSPACE
               </p>
+
               <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
                 Welcome back, {displayName}.
               </h2>
+
               <p className="mt-2 text-sm text-slate-400">
                 Here's an overview of your options strategies.
               </p>
@@ -239,12 +254,14 @@ export default function DashboardPage() {
               value={loading ? "—" : String(strategies.length)}
               description="Your saved strategy setups"
             />
+
             <OverviewCard
               icon={<BarChart3 size={19} />}
               label="Total option legs"
               value={loading ? "—" : String(totalLegs)}
               description="Across all saved strategies"
             />
+
             <OverviewCard
               icon={<CircleDollarSign size={19} />}
               label="Analysis engine"
@@ -260,6 +277,7 @@ export default function DashboardPage() {
                 <h3 className="text-lg font-semibold text-white">
                   Recent strategies
                 </h3>
+
                 <p className="mt-1 text-sm text-slate-500">
                   Your latest saved strategy configurations.
                 </p>
@@ -281,13 +299,16 @@ export default function DashboardPage() {
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-400">
                   <TrendingUp size={25} />
                 </div>
+
                 <h4 className="mt-5 text-lg font-semibold text-white">
                   No strategies yet
                 </h4>
+
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
                   Create your first options strategy to start exploring
                   payoff scenarios, implied volatility and risk metrics.
                 </p>
+
                 <Link
                   href="/builder"
                   className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
@@ -314,32 +335,42 @@ export default function DashboardPage() {
                       <p className="font-medium text-white">
                         {strategy.name}
                       </p>
+
                       <p className="mt-1 text-xs text-slate-500">
                         {strategy.symbol} · Created{" "}
                         {new Date(strategy.createdAt).toLocaleDateString()}
                       </p>
                     </div>
+
                     <div>
                       <p className="text-sm text-slate-200">
                         {strategy.symbol}
                       </p>
+
                       <p className="mt-1 text-xs text-slate-500">
                         {strategy.spot.toLocaleString("en-IN")}
                       </p>
                     </div>
+
                     <div>
                       <p className="text-sm text-slate-200">
                         {strategy.legs.length} legs
                       </p>
+
                       <p className="mt-1 text-xs text-slate-500">
                         {strategy.legs
-                          .map((leg) => `${leg.side} ${leg.strike} ${leg.optionType}`)
+                          .map(
+                            (leg) =>
+                              `${leg.side} ${leg.strike} ${leg.optionType}`,
+                          )
                           .join(" · ")}
                       </p>
                     </div>
+
                     <p className="text-sm text-slate-400">
                       {new Date(strategy.expiry).toLocaleDateString()}
                     </p>
+
                     <Link
                       href={`/strategies/${strategy.id}`}
                       className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300"
@@ -360,6 +391,7 @@ export default function DashboardPage() {
               href="/builder"
               action="Open builder"
             />
+
             <QuickAction
               icon={<FileSpreadsheet size={21} />}
               title="Upload option chain"
@@ -367,9 +399,6 @@ export default function DashboardPage() {
               href="/upload"
               action="Upload CSV"
             />
-
-            <Link href="/builder">Strategy Builder</Link>
-
           </section>
 
           <footer className="mt-12 border-t border-slate-800 pt-6 text-xs text-slate-600">
@@ -399,13 +428,20 @@ function OverviewCard({
     <div className="rounded-2xl border border-slate-800 bg-[#101827] p-5">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-400">{label}</p>
+
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
           {icon}
         </div>
       </div>
-      <p className={`mt-5 text-3xl font-semibold ${positive ? "text-emerald-400" : "text-white"}`}>
+
+      <p
+        className={`mt-5 text-3xl font-semibold ${
+          positive ? "text-emerald-400" : "text-white"
+        }`}
+      >
         {value}
       </p>
+
       <p className="mt-1 text-xs text-slate-500">{description}</p>
     </div>
   );
@@ -433,14 +469,22 @@ function QuickAction({
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400">
           {icon}
         </div>
+
         <ArrowRight
           size={18}
           className="text-slate-600 transition group-hover:translate-x-1 group-hover:text-emerald-400"
         />
       </div>
+
       <h4 className="mt-5 font-semibold text-white">{title}</h4>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
-      <p className="mt-4 text-xs font-semibold text-emerald-400">{action}</p>
+
+      <p className="mt-2 text-sm leading-6 text-slate-400">
+        {description}
+      </p>
+
+      <p className="mt-4 text-xs font-semibold text-emerald-400">
+        {action}
+      </p>
     </Link>
   );
 }

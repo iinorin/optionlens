@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Buffer } from 'node:buffer';
+
 import { MarketDataService } from './market-data.service.js';
 
 interface UploadedCsvFile {
@@ -39,7 +40,7 @@ export class MarketDataController {
       },
     }),
   )
-  uploadCsv(@UploadedFile() file: UploadedCsvFile) {
+  async uploadCsv(@UploadedFile() file: UploadedCsvFile) {
     if (!file) {
       throw new BadRequestException('Please upload a CSV file.');
     }
@@ -54,10 +55,14 @@ export class MarketDataController {
       });
     }
 
+    const saved = await this.marketDataService.saveContracts(result.rows);
+
     return {
       success: true,
-      message: 'CSV uploaded and validated successfully.',
+      message: 'CSV uploaded, validated and saved successfully.',
       rowCount: result.rows.length,
+      storedCount: saved.storedCount,
+      uploadId: saved.uploadId,
       rows: result.rows,
     };
   }

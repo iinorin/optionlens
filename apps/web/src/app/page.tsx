@@ -1,4 +1,8 @@
-﻿import Link from "next/link";
+﻿"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   ArrowRight,
@@ -7,6 +11,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Zap,
+  LogOut,
 } from "lucide-react";
 
 const features = [
@@ -31,10 +36,27 @@ const features = [
 ];
 
 export default function Home() {
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    setIsLoggedIn(Boolean(localStorage.getItem("optionlens_token")));
+  }, []);
+
+  function logout() {
+    localStorage.removeItem("optionlens_token");
+    localStorage.removeItem("optionlens_user");
+    setIsLoggedIn(false);
+    router.replace("/");
+  }
+
   return (
     <main className="min-h-screen overflow-hidden">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
-        <Link href="/" className="flex items-center gap-3">
+        <Link
+          href={isLoggedIn ? "/dashboard" : "/"}
+          className="flex items-center gap-3"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400 text-slate-950">
             <Activity size={23} strokeWidth={2.5} />
           </div>
@@ -53,18 +75,40 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="hidden rounded-lg px-4 py-2 text-sm text-slate-300 transition hover:text-white sm:block"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
-          >
-            Get started <span className="ml-1">→</span>
-          </Link>
+          {isLoggedIn ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="rounded-lg bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              >
+                Dashboard →
+              </Link>
+
+              <button
+                onClick={logout}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-300 transition hover:border-rose-400/40 hover:text-rose-300"
+              >
+                <LogOut size={16} />
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden rounded-lg px-4 py-2 text-sm text-slate-300 transition hover:text-white sm:block"
+              >
+                Log in
+              </Link>
+
+              <Link
+                href="/register"
+                className="rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
+              >
+                Get started →
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -92,11 +136,13 @@ export default function Home() {
 
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
-              href="/register"
+              href={isLoggedIn ? "/dashboard" : "/register"}
               className="inline-flex items-center gap-3 rounded-xl bg-emerald-400 px-6 py-4 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300"
             >
-              Start analyzing <ArrowRight size={17} />
+              {isLoggedIn ? "Open Dashboard" : "Start analyzing"}
+              <ArrowRight size={17} />
             </Link>
+
             <a
               href="#features"
               className="rounded-xl border border-slate-700 px-6 py-4 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
@@ -209,6 +255,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+
             <p className="mt-4 text-center text-[10px] text-slate-600">
               Illustrative strategy data · Not live market data
             </p>
@@ -267,10 +314,11 @@ export default function Home() {
           Make every calculation count.
         </h2>
         <Link
-          href="/register"
+          href={isLoggedIn ? "/dashboard" : "/register"}
           className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300"
         >
-          Create your account <ArrowRight size={16} />
+          {isLoggedIn ? "Go to your dashboard" : "Create your account"}
+          <ArrowRight size={16} />
         </Link>
       </section>
 

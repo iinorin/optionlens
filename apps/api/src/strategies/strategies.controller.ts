@@ -7,7 +7,9 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+
 import type { Request } from 'express';
+
 import { AiService } from '../ai/ai.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { CreateStrategyDto } from './dto/create-strategy.dto.js';
@@ -55,6 +57,18 @@ export class StrategiesController {
     @Param('id') id: string,
   ) {
     return this.strategiesService.analyze(request.user.userId, id);
+  }
+
+  // Retrieve historical analysis snapshots.
+  @Get(':id/snapshots')
+  findSnapshots(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    return this.strategiesService.findSnapshots(
+      request.user.userId,
+      id,
+    );
   }
 
   @Post(':id/explain')
